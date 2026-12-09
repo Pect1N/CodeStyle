@@ -12,7 +12,8 @@
 - `review_checklist.md` — чек-лист ревью/PR (pull request — запрос на слияние).
 - `waiver_template.md` — шаблон исключения (waiver — исключение).
 - `examples.md` — примеры кода и шаблонов под выбранные правила.
-- `templates/` — вынесенные шаблоны конфигурации (из appendix Rustam Project Style, адаптированы под решения Merge): `.editorconfig`, `.pre-commit-config.yaml`, `Makefile`, `.gitignore`, `pyproject.snippet.toml`.
+- `vscode_extensions.md` — руководство по настройке VS Code: обязательные и рекомендуемые расширения, автоустановка, проверка.
+- `templates/` — вынесенные шаблоны конфигурации (из appendix Rustam Project Style, адаптированы под решения Merge): `.editorconfig`, `.pre-commit-config.yaml`, `Makefile`, `.gitignore`, `pyproject.snippet.toml`, `install-vscode-extensions.ps1` (+ `.cmd`), `vscode.extensions.json`.
 
 ## Сокращения
 
