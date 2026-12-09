@@ -27,6 +27,13 @@
 
 Определения ключевых терминов (MUST/SHOULD/MAY, контракт, профиль строгости, waiver, quality gate и др.) см. в [code_style.md](code_style.md), раздел 16 «Словарь терминов».
 
+## Статус проекта
+
+- Дата обновления статуса: `2026-12-09`.
+- Репозиторий: `D:\Projects\CodeStyle` (GitHub: `Pect1N/CodeStyle`), ветка `main`, синхронизирован с `origin/main`.
+- Состав репозитория: исходные материалы `Nikolay/`, `Rustam/`, `Nikita/`; объединённый набор `Merge/` (Code/Project Style, checklist, waiver, examples, templates, VS Code guide); правила для агентов `AGENTS.md` и `.opencode/skills/`.
+- Базовый merge-профиль: `ruff format`, `line-length = 88`, Python `>=3.11` (floor), Google-style docstring по умолчанию, `TODO(#ID)`, `mypy strict` для Production/Shared research (по профилю). Профиль Nikita зафиксирован как вариация (150/3.13/75% и отдельные правила Ruff).
+
 ## Как применять
 
 1. Для нового Python-проекта: принять оба документа как базу (`code_style.md` + `project_style.md`).
@@ -53,6 +60,7 @@
 
 ## Открытые вопросы для команды
 
-- Где хранить `docs/exceptions.md` и кто утверждает waiver.
-- Нужен ли отдельный шаблон `AGENTS.md` для AI-агентов (в Nikita упоминается английский `AGENTS.md`).
-- Нужен ли отдельный файл-профиль `templates/pyproject.nikita.toml` с 150/3.13/75%; сейчас используется вариант с комментариями в текущем шаблоне.
+- Где хранить `docs/exceptions.md` и кто ответственный за waiver (в репозитории файла пока нет).
+- Нужен ли дополнительный шаблон `AGENTS.md` для AI-агентов в целевых проектах (в этом репозитории базовый `AGENTS.md` уже есть).
+- Нужен ли отдельный файл-профиль `templates/pyproject.nikita.toml` с 150/3.13/75% (сейчас используется вариант с комментариями в `templates/pyproject.snippet.toml`).
+- Нужны ли EN-версии объединённых документов (`code_style.md` / `project_style.md`) или достаточно RU-версии.
