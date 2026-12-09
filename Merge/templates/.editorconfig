@@ -22,8 +22,12 @@ indent_style = tab
 
 [*.py]
 indent_size = 4
+# Синхронизировать с [tool.ruff].line-length в pyproject.toml.
 max_line_length = 88
 
 [*.pyi]
 indent_size = 4
 max_line_length = 88
+
+[*.{bat,cmd}]
+end_of_line = crlf

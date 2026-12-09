@@ -264,6 +264,76 @@ def calculate_density(mass_kg: float, volume_m3: float) -> float:
     return mass_kg / volume_m3
 ```
 
+## CS-API-009 / CS-FMT-013 — dataclass-конфигурация и вертикальный вызов
+
+Плохо:
+
+```python
+def train(model, lr, wd, bs, seed, device, epochs):
+    ...
+```
+
+Хорошо:
+
+```python
+from dataclasses import dataclass
+
+import torch
+from torch.optim import AdamW
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingConfig:
+    """Training parameters."""
+
+    learning_rate: float
+    weight_decay: float
+    batch_size: int
+    seed: int
+    device: str
+    epochs: int
+
+
+def make_optimizer(model: torch.nn.Module, config: TrainingConfig) -> AdamW:
+    """Create optimizer from the training config."""
+    return AdamW(
+        params=model.parameters(),
+        lr=config.learning_rate,
+        weight_decay=config.weight_decay,
+    )
+```
+
+Почему: параметры образуют единое целое, сигнатура читается, вызов не превращается в длинную строку.
+
+## CS-NAM-008 / CS-SEC-006 — точечные исключения Ruff
+
+```python
+import random
+import subprocess
+import sys
+
+import torch.nn.functional as F  # noqa: N812
+
+random.shuffle(image_paths)  # noqa: S311 — dataset experiment, not cryptography.
+
+# S603: fixed argv from trusted config, reviewed.
+subprocess.run([sys.executable, "train.py"], check=True)  # noqa: S603
+```
+
+Почему: исключение локальное и объяснено; глобально правила безопасности/имен не отключаются.
+
+## CS-TST-007 / PS-QA-006 — покрытие
+
+```bash
+# src-layout: source = ["src"] в [tool.coverage.run]
+pytest --cov=src
+
+# flat-layout: заменить на реальное имя пакета
+pytest --cov=package_name
+```
+
+Почему: обычный `pytest` покрытие не измеряет; `source` задаёт корректную область и переносимые пути.
+
 ## Шаблон waiver (исключение) — PS-WAI-001 / CS-GIT-004
 
 ```md

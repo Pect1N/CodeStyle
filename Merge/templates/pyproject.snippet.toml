@@ -1,5 +1,7 @@
 # Минимальный шаблон pyproject.toml (Python >= 3.11, src-layout, ruff + mypy + pytest).
 # Адаптируйте имя пакета, версии и набор правил под проект.
+# Профиль Nikita (150/3.13/75%) включается заменой line-length/target-version
+# и раскомментированием fail_under; см. комментарии ниже.
 
 [project]
 name = "package-name"
@@ -23,8 +25,8 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [tool.ruff]
-line-length = 88
-target-version = "py311"
+line-length = 88          # профиль Nikita: 150
+target-version = "py311"  # профиль 3.13: "py313"
 extend-exclude = ["notebooks"]
 
 [tool.ruff.format]
@@ -33,21 +35,31 @@ indent-style = "space"
 line-ending = "lf"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "N", "ANN", "S", "BLE", "TRY", "C4", "SIM", "RUF"]
+select = [
+  "E", "F", "W", "I", "B", "UP", "N", "ANN",
+  "S", "BLE", "TRY", "C4", "SIM", "RUF",
+  "C901", "PLR0917", "PLW0603",
+]
 ignore = [
   "E501", # длину строки контролирует форматер; ручные исключения — точечно
 ]
 
+[tool.ruff.lint.mccabe]
+max-complexity = 25
+
+[tool.ruff.lint.pylint]
+max-positional-args = 10
+
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "ANN", "D"]
+"tests/**/*.py" = ["S101", "ANN", "D", "S311"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.11"  # профиль 3.13: "3.13"
 strict = true
 warn_unused_configs = true
 warn_unused_ignores = true
 show_error_codes = true
-files = ["src", "tests"]
+files = ["src"]  # тесты можно проверить отдельно: mypy tests
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -58,3 +70,11 @@ markers = [
   "gpu: requires GPU environment",
   "hardware: requires physical hardware",
 ]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+
+# Включить после утверждения порога командой:
+# [tool.coverage.report]
+# fail_under = 75

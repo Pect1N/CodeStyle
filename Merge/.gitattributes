@@ -1,0 +1,2 @@
+# Markdown hard breaks use two trailing spaces; do not treat them as whitespace errors.
+*.md whitespace=-trailing-space

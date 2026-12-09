@@ -1,12 +1,12 @@
 # Минимальный шаблон команд проекта (Python + uv + ruff + mypy + pytest).
 # Подстройте пути/маркеры под профиль проекта.
 
-.PHONY: sync check lint format format-check type-check test test-integration build clean
+.PHONY: sync check lint format format-check type-check type-check-tests test test-integration coverage diff-check build clean
 
 sync:
 	uv sync --group dev
 
-check: format-check lint type-check test
+check: format-check lint type-check test diff-check
 
 lint:
 	uv run --locked ruff check .
@@ -21,11 +21,20 @@ format-check:
 type-check:
 	uv run --locked mypy src
 
+type-check-tests:
+	uv run --locked mypy tests
+
 test:
 	uv run --locked pytest -q -m "not (integration or slow or gpu or hardware)"
 
 test-integration:
 	uv run --locked pytest -q -m "integration and not (gpu or hardware)"
+
+coverage:
+	uv run --locked pytest -q --cov -m "not (integration or slow or gpu or hardware)"
+
+diff-check:
+	git diff --check
 
 build:
 	uv lock --check

@@ -1,7 +1,7 @@
 # Project Style (Python)
 
-**Статус:** draft v1.0 (merge), 2026-12-07.  
-**Основано на:** `../Rustam/project_style_v0.4.2_ru.md` (v0.4.2) + требования из `../Nikolay/codestyle_rus.md` (инструменты/waiver/CI).  
+**Статус:** draft v1.1 (merge), 2026-12-09.  
+**Основано на:** `../Rustam/project_style_v0.4.2_ru.md` (v0.4.2) + требования из `../Nikolay/codestyle_rus.md` (инструменты/waiver/CI) + практический профиль из `../Nikita/CODE_STYLE.md`.  
 **Компаньон:** [`code_style.md`](code_style.md).
 
 > **MUST / MUST NOT** — обязательно / запрещено; нарушение блокирует приёмку, если нет оформленного waiver (исключения).  
@@ -32,12 +32,15 @@ project/
   src/<package_name>/
   tests/
   .gitignore
+  .editorconfig          # SHOULD
+  .gitattributes         # SHOULD
 ```
 
 **PS-REP-002 (MUST).** Исходный код — в `src/`; тесты — в `tests/`; скрипты запуска/утилиты — в `scripts/` (если нужны).  
 **PS-REP-003 (SHOULD).** Разделять слои: `domain/` (чистая логика) отделён от `io/`/`adapters/`/`cli/` (CLI — command-line interface).  
 **PS-REP-004 (MUST).** Не хранить в git секреты, большие бинарники, локальные кеши, виртуальные окружения, сгенерированные артефакты (кроме намеренно версионируемых эталонов с обоснованием).  
-**PS-REP-005 (MUST).** Имена пакетов/модулей — `snake_case`, без пробелов и нестабильных аббревиатур.
+**PS-REP-005 (MUST).** Имена пакетов/модулей — `snake_case`, без пробелов и нестабильных аббревиатур.  
+**PS-REP-006 (SHOULD).** `.editorconfig` и `.gitattributes` согласованы с профилем проекта: UTF-8, LF для кода/текста, CRLF для BAT/CMD. Не нормализовать существующие окончания строк массово без отдельной задачи.
 
 Рекомендуемая структура (вариант):
 
@@ -63,17 +66,17 @@ docs/
 **PS-DEP-002 (MUST).** Зависимости фиксируются lock-файлом (предпочтительно `uv.lock`) для воспроизводимой установки.  
 **PS-DEP-003 (MUST).** Разделять runtime и dev зависимости (`[project.optional-dependencies]` / groups: `dev`, `test`, `lint`, `docs` по принятой схеме).  
 **PS-DEP-004 (SHOULD).** Минимизировать зависимости; новая зависимость требует обоснования (зачем, лицензия, размер/риски).  
-**PS-DEP-005 (MUST).** Поддерживаемая версия Python фиксируется в `pyproject.toml` (`requires-python`) и в CI. Базовая рекомендация: `>=3.11`.  
+**PS-DEP-005 (MUST).** Поддерживаемая версия Python фиксируется в `pyproject.toml` (`requires-python`) и в CI. Базовая рекомендация: `>=3.11`; проект MAY использовать 3.13 как выбранный профиль, но синтаксис и настройки `ruff.target-version`/`mypy.python_version` должны соответствовать минимальной поддерживаемой версии.  
 **PS-DEP-006 (MUST).** Секреты и машинные параметры — через переменные окружения/секрет-хранилище, не в коде и не в git. Предоставлять `.env.example` без секретов.
 
 ---
 
 ## 3. Конфигурация инструментов
 
-**PS-TOOL-001 (MUST).** Конфигурация `ruff`, `mypy`, `pytest`, coverage централизована в `pyproject.toml` (если инструмент поддерживает).  
+**PS-TOOL-001 (MUST).** Конфигурация `ruff`, `mypy`, `pytest`, coverage централизована в `pyproject.toml` (если инструмент поддерживает). `pyproject.toml` — источник фактически проверяемых требований; документы стандарта содержат и рекомендации, не проверяемые автоматически.  
 **PS-TOOL-002 (MUST).** Единый набор команд проверки документирован в README (или `Makefile`/task runner).
 
-Готовые шаблоны (вынесены из appendix Rustam Project Style и адаптированы под решения Merge): [`templates/.editorconfig`](templates/.editorconfig), [`templates/.pre-commit-config.yaml`](templates/.pre-commit-config.yaml), [`templates/Makefile`](templates/Makefile), [`templates/.gitignore`](templates/.gitignore), [`templates/pyproject.snippet.toml`](templates/pyproject.snippet.toml).
+Готовые шаблоны (вынесены из appendix Rustam Project Style и адаптированы под решения Merge): [`templates/.editorconfig`](templates/.editorconfig), [`templates/.gitattributes`](templates/.gitattributes), [`templates/.pre-commit-config.yaml`](templates/.pre-commit-config.yaml), [`templates/Makefile`](templates/Makefile), [`templates/.gitignore`](templates/.gitignore), [`templates/pyproject.snippet.toml`](templates/pyproject.snippet.toml).
 
 Минимальный набор команд (пример):
 
@@ -83,10 +86,15 @@ uv run ruff format --check .
 uv run ruff check .
 uv run mypy src
 uv run pytest -q
+git diff --check
 ```
 
+Если проект не использует `uv`, те же команды запускаются через активированное окружение: `python -m pip install -U ruff mypy pytest pytest-cov`, затем `ruff format --check .`, `ruff check .`, `mypy src`, `pytest -q`.
+
 **PS-TOOL-003 (SHOULD).** Pre-commit hooks включают минимум: ruff format, ruff check, базовые sanity-hooks (EOF (end-of-file) / whitespace / YAML (YAML Ain't Markup Language) / TOML (Tom's Obvious Minimal Language)).  
-**PS-TOOL-004 (MUST).** Версии инструментов фиксируются (lock/dev-deps/pre-commit rev) для воспроизводимости.
+**PS-TOOL-004 (MUST).** Версии инструментов фиксируются (lock/dev-deps/pre-commit rev) для воспроизводимости.  
+**PS-TOOL-005 (SHOULD).** Ruff-профиль может включать `C901` (`max-complexity = 25` или строже), `PLR0917` (`max-positional-args = 10`, если правило поддерживается), `ANN401`, `N812`, `S311`, `S603`, `PLW0603`. Исключения — точечные, с причиной; тесты — через `per-file-ignores` (например, `S101`, `ANN`, `D`, `S311`).  
+**PS-TOOL-006 (MUST).** Не включать `--unsafe-fixes` автоматически; автоисправления и форматирование ограничивать изменёнными файлами/областью задачи.
 
 Пример фрагмента `pyproject.toml` (полный минимальный шаблон — в [`templates/pyproject.snippet.toml`](templates/pyproject.snippet.toml)):
 
@@ -101,19 +109,34 @@ line-length = 88
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "N", "ANN", "S", "BLE", "TRY"]
+select = [
+  "E", "F", "W", "I", "B", "UP", "N", "ANN",
+  "S", "BLE", "TRY", "C4", "SIM", "RUF",
+  "C901", "PLR0917", "PLW0603",
+]
 
 [tool.ruff.format]
 quote-style = "double"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 25
+
+[tool.ruff.lint.pylint]
+max-positional-args = 10
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 warn_unused_configs = true
+files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
 ```
 
 ---
@@ -122,9 +145,10 @@ addopts = "-q"
 
 **PS-QA-001 (MUST).** Тесты запускаются одной командой локально и в CI.  
 **PS-QA-002 (MUST).** Для Production: unit + integration (по риску) обязательны; регрессия на баг обязательна.  
-**PS-QA-003 (SHOULD).** Покрытие — информативная метрика; порог фиксируется командой (рекомендация: не снижать относительно baseline; для критичных модулей — целевой порог).  
+**PS-QA-003 (SHOULD).** Покрытие — информативная метрика; порог фиксируется командой и не снижается ради прохождения тестов. Рекомендуемый baseline для Production/Shared research — 75% общего покрытия строк и ветвей при включённом измерении; для Exploration допускается осознанно более низкий порог/waiver.  
 **PS-QA-004 (MUST).** Тесты не требуют внешней недоступной инфраструктуры без явной маркировки (`integration`/`e2e`) и изоляции.  
-**PS-QA-005 (SHOULD).** Для численных/ML (Machine Learning — машинное обучение) задач фиксировать эталонные датасеты/seed/допуски.
+**PS-QA-005 (SHOULD).** Для численных/ML (Machine Learning — машинное обучение) задач фиксировать эталонные датасеты/seed/допуски.  
+**PS-QA-006 (SHOULD).** Для корректной области покрытия указывать `source` в `[tool.coverage.run]` и запускать `pytest --cov`. Для src-layout: `pytest --cov=src`; для flat-layout: `pytest --cov=<package>`. Обычный `pytest` покрытие не измеряет.
 
 ---
 
@@ -201,6 +225,8 @@ artifacts/<experiment_id>/
 
 - [ ] `pyproject.toml` + lock-файл присутствуют.
 - [ ] `ruff format/check`, `mypy` (по профилю), `pytest` проходят.
+- [ ] При включённом coverage порог зафиксирован и не снижен.
+- [ ] `git diff --check` проходит; `.editorconfig`/`.gitattributes` согласованы.
 - [ ] README описывает запуск и проверки.
 - [ ] Секреты не в репозитории, есть `.env.example`.
 - [ ] CI запускает quality gates.

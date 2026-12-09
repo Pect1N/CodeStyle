@@ -1,0 +1,21 @@
+# Нормализация окончаний строк: LF для кода/текста, CRLF для BAT/CMD.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Markdown hard breaks use two trailing spaces; do not treat them as whitespace errors.
+*.md whitespace=-trailing-space
+
+# Бинарные файлы и типовые артефакты.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.zip binary
+*.npy binary
+*.npz binary
+*.pt binary
+*.pth binary
+*.onnx binary
